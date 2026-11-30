@@ -1,36 +1,48 @@
-# AWS-Serverless-Registration-Form
+# AWS Serverless Registration Form
 
-## Step 1: Create DynamoDB Table
-
-```sh
-Table Name: registration-table
-Partition key: email
+A registration form with no servers to manage: a static HTML/JS page posts to **API Gateway**, which invokes a **Lambda** function that writes the sign-up to **DynamoDB**.
 
 ```
-
-## Step 2: Create IAM Role for Lambda Function
-```sh
-IAM Role Name: RegistrationFormRole
-
-Permissions:
-1. CloudWatch Full Access
-2. DynamoDB Full Access
-
+Browser (index.html + script.js) ──POST /register──▶ API Gateway ──▶ Lambda (Python) ──▶ DynamoDB
 ```
 
-## Step 3: Create Lambda Function
+| File | Purpose |
+|---|---|
+| `index.html`, `style.css`, `script.js` | The form; `script.js` sends the JSON request |
+| `registration-form.py` | Lambda handler that stores the item |
 
-```sh
-Function Name: registration-form-function
-Runtime: Python 3.9
+## Setup
 
-```
+### 1. Create the DynamoDB table
 
-## Step 4: Write Lambda Function
+- Table name: `registration-table`
+- Partition key: `email` (String)
 
-## Step 5: Create API Gateway and Enable CORS
+### 2. Create an IAM role for Lambda
 
-## Step 6: Test the Project
+- Role name: `RegistrationFormRole`
+- Permissions: write to the table (`dynamodb:PutItem` on `registration-table`) and CloudWatch Logs. Prefer a scoped policy over the `FullAccess` managed policies.
 
+### 3. Create the Lambda function
 
-## Step 5: Test the Application
+- Name: `registration-form-function`
+- Runtime: Python 3.9 or later
+- Execution role: `RegistrationFormRole`
+- Paste the code from `registration-form.py` and deploy.
+
+### 4. Create the API and enable CORS
+
+- Create a REST API in API Gateway with a `POST` method on `/register` that integrates with the Lambda function.
+- Enable CORS on the resource and deploy the API to a stage.
+
+### 5. Point the form at the API
+
+Replace `API_INVOKE_URL` in `script.js` with your stage's invoke URL.
+
+### 6. Test
+
+Open `index.html`, submit the form and check that the item appears in the DynamoDB table.
+
+## Note
+
+This is a learning project. The handler stores the password as submitted. A real system would hash it, or hand authentication to a service such as Amazon Cognito.
